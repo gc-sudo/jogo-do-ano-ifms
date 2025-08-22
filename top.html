@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Jogo top dos top — teste menu</title>
+  <style>
+    :root{
+      --bg:#f7f2f9;
+      --ui:#ffffff;
+      --txt:#2c2540;
+      --accent:#ff5ea7;
+      --accent-2:#8a6cff;
+      --shadow:0 8px 30px rgba(0,0,0,.12);
+    }
+    html,body{height:100%;}
+    body{margin:0; background:var(--bg); color:var(--txt); font:16px/1.6 system-ui, Segoe UI, Roboto, Inter, Arial, sans-serif; overflow:hidden;}
+    #app{position:relative; height:100vh; width:100vw;}
+
+    .screen{position:absolute; inset:0; display:none;}
+    .screen.active{display:block;}
+    .center{display:flex; align-items:center; justify-content:center; height:100%;}
+
+    .title{text-align:center; animation: pop .8s ease both;}
+    .title h1{margin:0 0 .25rem; font-size:2.2rem; letter-spacing:.5px}
+    .title p{margin:.25rem 0 1.25rem; opacity:.8}
+    .menu{display:flex; gap:.75rem; flex-wrap:wrap; justify-content:center}
+    .btn{appearance:none; border:none; cursor:pointer; background:var(--ui); color:var(--txt); padding:.8rem 1.2rem; border-radius:14px; box-shadow:var(--shadow); font-weight:600; transition:transform .08s ease, box-shadow .2s ease;}
+    .btn:hover{transform:translateY(-1px)}
+    .btn.primary{background:linear-gradient(180deg,var(--accent),var(--accent-2)); color:#fff}
+
+    #game{background:#000;}
+    .bg{position:absolute; inset:0; background:#000 center/cover no-repeat; filter: saturate(1.05);}
+    .sprite-layer{position:absolute; inset:0; pointer-events:none}
+    .sprite{position:absolute; bottom:8rem; transform:translateX(-50%); max-height:85vh}
+    .left{left:20%}
+    .center{left:50%}
+    .right{left:80%}
+
+    .textbox{position:absolute; left:50%; bottom:1.25rem; transform:translateX(-50%); width:min(1150px, 92vw); background:rgba(255,255,255,.85); backdrop-filter: blur(5px); border-radius:18px; box-shadow:var(--shadow); padding:1rem 1.1rem 1.2rem;}
+    .nameplate{font-weight:800; margin:.1rem 0 .35rem; color:var(--accent-2)}
+    .text{min-height:3.5rem; user-select:none}
+
+    .quickbar{position:absolute; right:1rem; top:1rem; display:flex; gap:.5rem;}
+    .quickbar .btn{padding:.5rem .75rem; border-radius:10px}
+
+    .choices{position:absolute; inset:0; display:flex; align-items:center; justify-content:center; padding:2rem; gap:1rem; flex-wrap:wrap;}
+    .choice{background:var(--ui); box-shadow:var(--shadow); padding:1rem 1.25rem; border-radius:16px; cursor:pointer; max-width:600px; font-weight:700;}
+    .choice:hover{outline:3px solid var(--accent);}
+
+    .modal{position:absolute; inset:0; display:none; align-items:center; justify-content:center; background:rgba(0,0,0,.5)}
+    .modal.open{display:flex}
+    .dialog{background:var(--ui); padding:1rem; border-radius:16px; width:min(700px,92vw); box-shadow:var(--shadow)}
+    .row{display:flex; align-items:center; justify-content:space-between; gap:1rem; margin:.5rem 0}
+
+    .ending{position:absolute; inset:0; display:none; align-items:center; justify-content:center; background:linear-gradient(180deg, var(--accent-2), var(--accent)); color:#fff; text-align:center; padding:2rem;}
+    .ending h2{font-size:2rem; margin:.25rem 0}
+    .ending p{opacity:.95}
+
+    @keyframes pop{from{transform:translateY(6px); opacity:0} to{transform:none; opacity:1}}
+  </style>
+</head>
+<body>
+<div id="app">
+  <section id="title" class="screen active">
+    <div class="center">
+      <div class="title">
+        <h1>jogo top dos top</h1>
+        <p>teste menu(estilo Doki Doki)</p>
+        <div class="menu">
+          <button class="btn primary" id="btnStart">Novo Jogo</button>
+          <button class="btn" id="btnLoad">Carregar</button>
+          <button class="btn" id="btnSettings">Configurações</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="game" class="screen">
+    <div class="bg" id="bg"></div>
+    <div class="sprite-layer">
+      <img id="sprite-left" class="sprite left" alt="" />
+      <img id="sprite-center" class="sprite center" alt="" />
+      <img id="sprite-right" class="sprite right" alt="" />
+    </div>
+
+    <div class="quickbar">
+      <button class="btn" id="qSave" title="Salvar rápido">Salvar</button>
+      <button class="btn" id="qLoad" title="Carregar rápido">Carregar</button>
+      <button class="btn" id="qSkip" title="Pular falas">Pular</button>
+      <button class="btn" id="qSettings" title="Configurações">⚙</button>
+    </div>
+
+    <div class="textbox" id="textbox">
+      <div class="nameplate" id="name">Narrador</div>
+      <div class="text" id="text">      
+      </div>
+    </div>
+
+    <div class="choices" id="choices" style="display:none;">
+    <P> </P>
+    </div>
+  </section>
+
+  <div class="modal" id="settingsModal" aria-hidden="true">
+    <div class="dialog">
+      <h3>Configurações</h3>
+      <div class="row">
+        <label for="speed">Velocidade do texto</label>
+        <input id="speed" type="range" min="10" max="60" value="34" />
+      </div>
+      <div class="row">
+        <label for="musicVol">Volume da música</label>
+        <input id="musicVol" type="range" min="0" max="1" step="0.05" value="0.6" />
+      </div>
+      <div class="row">
+        <button class="btn" id="closeSettings">Fechar</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="ending" class="ending">
+    <div>
+      <h2 id="endingTitle">Final A</h2>
+      <p id="endingDesc">Obrigado por jogar! (coloque seu texto e créditos aqui)</p>
+      <div style="margin-top:1rem">
+        <button class="btn" id="btnToTitle">Voltar ao menu</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<audio id="bgm" loop></audio>
+<audio id="sfx"></audio>
+
+<script>
+const $ = (sel)=>document.querySelector(sel);
+const app = {
+  state:{ at:'', flags:{}, skipping:false, speed:34, musicVol:.6 },
+  ui:{
+    screens:{ title:$('#title'), game:$('#game') },
+    bg:$('#bg'), name:$('#name'), text:$('#text'), choices:$('#choices'),
+    sprites:{ left:$('#sprite-left'), center:$('#sprite-center'), right:$('#sprite-right') },
+    ending:{ root:$('#ending'), title:$('#endingTitle'), desc:$('#endingDesc') },
+    audio:{ bgm:$('#bgm'), sfx:$('#sfx') }, modal:$('#settingsModal'), inputs:{ speed:$('#speed'), musicVol:$('#musicVol') }
+  }
+};
+
+const STORY = {
+start: "cena-1",
+scenes: {
+"cena-1": {
+bg: "", // fundo de exemplo
+sprites: { center: "" },
+say: { who: "Narrador", text: "Você acorda em uma sala de aula vazia..." },
+goto: "cena-2"
+},
+"cena-2": {
+sprites: { center: "" },
+say: { who: "Amiga", text: "Ei! Finalmente você acordou. Achei que fosse dormir pra sempre!" },
+ending: false
+}
+}
+};
+
+const wait = ms=>new Promise(r=>setTimeout(r,ms));
+function showScreen(name){ Object.values(app.ui.screens).forEach(el=>el.classList.remove('active')); if(app.ui.screens[name]) app.ui.screens[name].classList.add('active'); }
+function setBackground(path){ if(path && app.ui.bg) app.ui.bg.style.backgroundImage=`url('${path}')`; }
+function setSprites(cfg={}){ ['left','center','right'].forEach(pos=>{ const el=app.ui.sprites[pos]; if(el){ if(cfg[pos]){ el.src=cfg[pos]; el.style.display='block'; } else{ el.removeAttribute('src'); el.style.display='none'; } } }); }
+function setMusic(path){ if(path && app.ui.audio.bgm){ app.ui.audio.bgm.src=path; app.ui.audio.bgm.volume=app.state.musicVol; app.ui.audio.bgm.play().catch(()=>{}); }}
+async function typeText(text){ const box=app.ui.text; if(!box) return; box.textContent=''; for(let i=0;i<text.length;i++){ box.textContent+=text[i]; if(!app.state.skipping) await wait(Math.max(6,app.state.speed)); }}
+function applyFlags(f){ if(f) app.state.flags[f]=true; }
+
+async function playScene(id){
+  const scene = STORY.scenes[id];
+  if(!scene){ console.warn('Cena não encontrada:',id); return; }
+  app.state.at=id;
+  if(scene.bg) setBackground(scene.bg);
+  setSprites(scene.sprites||{});
+  if(scene.music) setMusic(scene.music);
+  if(scene.say){ if(app.ui.name) app.ui.name.textContent=scene.say.who||''; await typeText(scene.say.text||''); } else { if(app.ui.name) app.ui.name.textContent=''; if(app.ui.text) app.ui.text.textContent=''; }
+  if(Array.isArray(scene.choices)) { renderChoices(scene.choices); return; }
+  if(scene.ifFlag){ const ok=(scene.ifFlag.has||[]).every(f=>app.state.flags[f]); if(ok) return playScene(scene.ifFlag.goto); }
+  if(scene.ending){ showEnding(scene.ending); return; }
+  if(scene.goto){ const once=new Promise(resolve=>{ const handler=()=>{ if(app.ui.textbox) app.ui.textbox.removeEventListener('click',handler); resolve(); }; if(!app.ui.textbox) app.ui.textbox=$('#textbox'); if(app.ui.textbox) app.ui.textbox.addEventListener('click',handler,{once:true}); }); await once; return playScene(scene.goto); }
+}
+function renderChoices(list){ const wrap=app.ui.choices; if(!wrap) return; wrap.innerHTML=''; list.forEach(opt=>{ const b=document.createElement('button'); b.className='choice'; b.textContent=opt.text; b.onclick=()=>{ wrap.style.display='none'; applyFlags(opt.setFlag); playScene(opt.goto); }; wrap.appendChild(b); }); wrap.style.display='flex'; }
+function showEnding(which){ const map={ END_A:['Final A','Escreva aqui os créditos e epílogo do final A.'], END_B:['Final B','Mensagem do final B.'], END_C:['Final C','Mensagem do final C.'] };
+  const [t,d]=map[which]||['Final','Obrigado por jogar!'];
+  if(app.ui.ending){
+    if(app.ui.ending.title) app.ui.ending.title.textContent=t;
+    if(app.ui.ending.desc) app.ui.ending.desc.textContent=d;
+    if(app.ui.ending.root) app.ui.ending.root.style.display='flex';
+  }
+  showScreen('game');
+}
+
+const SAVE_KEY='vn_template_save_v1';
+function saveGame(){ localStorage.setItem(SAVE_KEY,JSON.stringify({state:app.state})); }
+function loadGame(){ const raw=localStorage.getItem(SAVE_KEY); if(!raw) return false; try{ const data=JSON.parse(raw); app.state=Object.assign(app.state,data.state||{}); return true; }catch(e){ return false; }}
+function startNew(){ app.state={ at:STORY.start, flags:{}, skipping:false, speed: app.state.speed, musicVol: app.state.musicVol }; if(app.ui.ending && app.ui.ending.root) app.ui.ending.root.style.display='none'; showScreen('game'); playScene(app.state.at); }
+
+$('#btnStart')?.addEventListener('click',()=>startNew());
+$('#btnLoad')?.addEventListener('click',()=>{ if(loadGame()){ showScreen('game'); playScene(app.state.at); } });
+$('#btnSettings')?.addEventListener('click',()=>app.ui.modal?.classList.add('open'));
+$('#qSave')?.addEventListener('click',()=>saveGame());
+$('#qLoad')?.addEventListener('click',()=>{ if(loadGame()){ showScreen('game'); playScene(app.state.at);} });
+$('#qSkip')?.addEventListener('click',()=>{ app.state.skipping=!app.state.skipping; if($('#qSkip')) $('#qSkip').textContent=app.state.skipping?'Parar de pular':'Pular'; });
+$('#qSettings')?.addEventListener('click',()=>app.ui.modal?.classList.add('open'));
+$('#closeSettings')?.addEventListener('click',()=>app.ui.modal?.classList.remove('open'));
+app.ui.inputs.speed?.addEventListener('input',e=>{ app.state.speed=Number(e.target.value); });
+app.ui.inputs.musicVol?.addEventListener('input',e=>{ app.state.musicVol=Number(e.target.value); if(app.ui.audio.bgm) app.ui.audio.bgm.volume=app.state.musicVol; });
+$('#btnToTitle')?.addEventListener('click',()=>{ if(app.ui.ending && app.ui.ending.root) app.ui.ending.root.style.display='none'; showScreen('title'); });
+
+$('#game')?.addEventListener('click',(e)=>{ if(app.ui.choices?.style.display==='flex') return; const scene=STORY.scenes[app.state.at]; if(scene && scene.goto && !scene.choices) playScene(scene.goto); });
+showScreen('title');
+</script>
+</body>
+</html>
+
